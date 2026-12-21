@@ -79,7 +79,7 @@ export const theme: ThemeUserConfig = {
     credits: true,
     /** Optional details about the social media accounts for this site. */
     social: [
-      { icon: 'github', label: 'GitHub', href: 'https://github.com/cworld1/astro-theme-pure' },
+      { icon: 'github', label: 'GitHub', href: 'https://github.com/Cn-Asukai' },
       { icon: 'rss', label: 'RSS', href: '/rss.xml' }
     ]
   },
@@ -106,20 +106,12 @@ export const integ: IntegrationUserConfig = {
   // [Links]
   // https://astro-pure.js.org/docs/integrations/links
   links: {
-    // Friend logbook
-    logbook: [
-      { date: '2025-03-16', content: 'Is there a leakage?' },
-      { date: '2025-03-16', content: 'A leakage of what?' },
-      { date: '2025-03-16', content: 'I have a full seat of water, like, full of water!' },
-      { date: '2025-03-16', content: 'Must be the water.' },
-      { date: '2025-03-16', content: "Let's add that to the words of wisdom." }
-    ],
-    // Yourself link info
+    // 友链日志
+    logbook: [],
+    // 本站友链信息（请替换为你的实际域名和头像地址）
     applyTip: [
       { name: '名称', val: theme.title },
-      { name: '简介', val: theme.description || '暂无简介' },
-      { name: '链接', val: 'https://astro-pure.js.org/' },
-      { name: '头像', val: 'https://astro-pure.js.org/favicon/favicon.ico' }
+      { name: '简介', val: theme.description || '暂无简介' }
     ],
     // Cache avatars in `public/avatars/` to improve user experience.
     cacheAvatar: false
@@ -157,26 +149,9 @@ export const integ: IntegrationUserConfig = {
       className: 'zoomable'
     }
   },
-  // Comment system
+  // 评论系统（已关闭）
   waline: {
-    enable: true,
-    // Server service link
-    server: 'https://astro-theme-pure-waline.arthals.ink/',
-    // Show meta info for comments
-    showMeta: false,
-    // Refer https://waline.js.org/en/guide/features/emoji.html
-    emoji: ['bmoji', 'weibo'],
-    // Refer https://waline.js.org/en/reference/client/props.html
-    additionalConfigs: {
-      // search: false,
-      locale: {
-        nick: '昵称',
-        mail: '邮箱',
-        login: '登录（可选）',
-        placeholder: '欢迎留言…（填写邮箱可接收回复）',
-        reaction0: '点赞'
-      }
-    }
+    enable: false
   }
 }
 

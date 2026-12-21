@@ -17,7 +17,7 @@ const linksConf = config.integ.links
 const linkEditPage = 'https://github.com/Cn-Asukai/blog/blob/main/public/links.json'
 ---
 
-<PageLayout title='友链' {headings} comment>
+<PageLayout title='友链' {headings}>
   <p>排名不分先后，随机排序。</p>
   <h2 id='common-links'>朋友们</h2>
   <FriendList list={friends[0]} />
@@ -49,7 +49,7 @@ const linkEditPage = 'https://github.com/Cn-Asukai/blog/blob/main/public/links.j
   </blockquote>
 
   <p>
-    可通过下方留言或 <a href={linkEditPage} target='_blank'>提交 PR</a> 申请友链。申请说明：
+    可通过 <a href={linkEditPage} target='_blank'>提交 PR</a> 申请友链。申请说明：
   </p>
   <ul>
     <li>已将本站添加到你的友链页面</li>
