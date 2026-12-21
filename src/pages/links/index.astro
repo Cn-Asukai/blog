@@ -1,0 +1,60 @@
+---
+import links from '@/public/links.json'
+
+import { Collapse, Timeline } from 'astro-pure/user'
+import PageLayout from '@/layouts/CommonPage.astro'
+import FriendList from '@/components/links/FriendList.astro'
+import config from 'virtual:config'
+
+const headings = [
+  { depth: 2, slug: 'common-links', text: '朋友们' },
+  { depth: 2, slug: 'special-links', text: '特别链接' },
+  { depth: 2, slug: 'apply-links', text: '申请友链' }
+]
+
+const { friends } = links
+const linksConf = config.integ.links
+const linkEditPage = 'https://github.com/Cn-Asukai/blog/blob/main/public/links.json'
+---
+
+<PageLayout title='友链' {headings} comment>
+  <p>排名不分先后，随机排序。</p>
+  <h2 id='common-links'>朋友们</h2>
+  <FriendList list={friends[0]} />
+  <Collapse title='暂时失联的站点'>
+    <FriendList list={friends[1]} />
+  </Collapse>
+  <Collapse title='友链日志'>
+    <Timeline events={linksConf.logbook} />
+  </Collapse>
+  <h2 id='special-links'>特别链接</h2>
+  <FriendList list={friends[2]} />
+
+  <h2 id='apply-links'>申请友链</h2>
+  <p>本站信息（点击复制）：</p>
+  <blockquote class='not-prose grid grid-cols-[auto_1fr] gap-x-2 break-words border-s-4 ps-4'>
+    {
+      linksConf.applyTip.map(({ name, val }) => {
+        const script = `navigator.clipboard.writeText('${val}');document.dispatchEvent(new CustomEvent('toast',{detail:{message:'已复制「${val}」到剪贴板！'}}))`
+        return (
+          <>
+            <span class='text-end'>{name}：</span>
+            <samp class='cursor-pointer' onclick={script}>
+              {val}
+            </samp>
+          </>
+        )
+      })
+    }
+  </blockquote>
+
+  <p>
+    可通过下方留言或 <a href={linkEditPage} target='_blank'>提交 PR</a> 申请友链。申请说明：
+  </p>
+  <ul>
+    <li>已将本站添加到你的友链页面</li>
+    <li>站点可正常访问且拥有独立域名</li>
+    <li>至少有 5 篇原创文章，且近一年有更新</li>
+    <li>站点内容合法合规</li>
+  </ul>
+</PageLayout>
