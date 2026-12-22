@@ -1,0 +1,257 @@
+---
+interface Props {
+  username: string
+  class?: string
+}
+
+const { username, class: className } = Astro.props
+---
+
+<github-calendar
+  data-username={username}
+  class:list={[
+    'not-prose block rounded-xl border bg-background px-4 py-3.5 text-sm',
+    className
+  ]}
+>
+  <div class='mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground'>
+    <span class='gh-cal-total'>正在加载 GitHub 贡献记录…</span>
+    <a
+      href={`https://github.com/${username}`}
+      target='_blank'
+      rel='noopener noreferrer'
+      class='transition-colors hover:text-foreground'
+    >
+      @{username} ↗
+    </a>
+  </div>
+
+  <div class='gh-cal-scroll overflow-x-auto pb-1'>
+    <div class='gh-cal-body flex min-h-[112px] items-center justify-center text-xs text-muted-foreground'>
+      <div class='h-[104px] w-full animate-pulse rounded-lg bg-muted/60'></div>
+    </div>
+  </div>
+
+  <div class='mt-2.5 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground'>
+    <span>少</span>
+    <span class='gh-legend-cell' data-level='0'></span>
+    <span class='gh-legend-cell' data-level='1'></span>
+    <span class='gh-legend-cell' data-level='2'></span>
+    <span class='gh-legend-cell' data-level='3'></span>
+    <span class='gh-legend-cell' data-level='4'></span>
+    <span>多</span>
+  </div>
+</github-calendar>
+
+<script>
+  interface ContributionDay {
+    date: string
+    count: number
+    level: 0 | 1 | 2 | 3 | 4
+  }
+
+  interface ContributionsResponse {
+    total?: { lastYear?: number }
+    contributions?: ContributionDay[]
+  }
+
+  class GithubCalendar extends HTMLElement {
+    connectedCallback() {
+      const username = this.dataset.username
+      if (!username || this.dataset.loaded === 'true') return
+      this.dataset.loaded = 'true'
+      this.load(username)
+    }
+
+    async load(username: string) {
+      const totalEl = this.querySelector('.gh-cal-total')
+      const bodyEl = this.querySelector('.gh-cal-body')
+      if (!totalEl || !bodyEl) return
+
+      try {
+        const res = await fetch(
+          `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`
+        )
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const data = (await res.json()) as ContributionsResponse
+        const days = data.contributions ?? []
+        if (!days.length) throw new Error('Empty contributions')
+
+        const total = data.total?.lastYear ?? days.reduce((sum, d) => sum + d.count, 0)
+        totalEl.textContent = `近一年共 ${total.toLocaleString('zh-CN')} 次贡献`
+        bodyEl.innerHTML = this.renderSvg(days)
+      } catch {
+        totalEl.textContent = 'GitHub 贡献记录'
+        bodyEl.innerHTML =
+          '<p class="py-6 text-xs text-muted-foreground">暂时无法加载贡献图，请稍后刷新重试。</p>'
+      }
+    }
+
+    renderSvg(days: ContributionDay[]) {
+      // Group into week columns starting on Sunday (day 0)
+      const weeks: (ContributionDay | null)[][] = []
+      let currentWeek: (ContributionDay | null)[] = []
+
+      const firstDow = new Date(`${days[0].date}T00:00:00`).getDay()
+      for (let i = 0; i < firstDow; i++) currentWeek.push(null)
+
+      for (const day of days) {
+        currentWeek.push(day)
+        if (currentWeek.length === 7) {
+          weeks.push(currentWeek)
+          currentWeek = []
+        }
+      }
+      if (currentWeek.length > 0) {
+        while (currentWeek.length < 7) currentWeek.push(null)
+        weeks.push(currentWeek)
+      }
+
+      const cell = 11
+      const gap = 3
+      const step = cell + gap
+      const leftPad = 26
+      const topPad = 18
+      const width = leftPad + weeks.length * step
+      const height = topPad + 7 * step
+
+      const monthNames = [
+        '1月',
+        '2月',
+        '3月',
+        '4月',
+        '5月',
+        '6月',
+        '7月',
+        '8月',
+        '9月',
+        '10月',
+        '11月',
+        '12月'
+      ]
+      const monthLabels: string[] = []
+      let lastMonth = -1
+      let lastLabelX = -100
+
+      weeks.forEach((week, col) => {
+        const firstValid = week.find((d) => d !== null)
+        if (!firstValid) return
+        const month = Number(firstValid.date.slice(5, 7)) - 1
+        const x = leftPad + col * step
+        if (month !== lastMonth && x - lastLabelX >= 34) {
+          monthLabels.push(`<text x="${x}" y="11" class="gh-cal-label">${monthNames[month]}</text>`)
+          lastMonth = month
+          lastLabelX = x
+        } else if (month !== lastMonth) {
+          lastMonth = month
+        }
+      })
+
+      const weekdayLabels = [
+        { row: 1, text: '一' },
+        { row: 3, text: '三' },
+        { row: 5, text: '五' }
+      ]
+        .map(
+          ({ row, text }) =>
+            `<text x="0" y="${topPad + row * step + 9}" class="gh-cal-label">${text}</text>`
+        )
+        .join('')
+
+      const rects: string[] = []
+      weeks.forEach((week, col) => {
+        week.forEach((day, row) => {
+          if (!day) return
+          const x = leftPad + col * step
+          const y = topPad + row * step
+          const tip =
+            day.count > 0 ? `${day.date}：${day.count} 次贡献` : `${day.date}：无贡献`
+          rects.push(
+            `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" ry="2" class="gh-cal-cell" data-level="${day.level}"><title>${tip}</title></rect>`
+          )
+        })
+      })
+
+      return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" class="block h-auto max-w-full" role="img" aria-label="GitHub 贡献图">${monthLabels.join('')}${weekdayLabels}${rects.join('')}</svg>`
+    }
+  }
+
+  if (!customElements.get('github-calendar')) {
+    customElements.define('github-calendar', GithubCalendar)
+  }
+</script>
+
+<style>
+  github-calendar {
+    --gh-level-0: #ebedf0;
+    --gh-level-1: #9be9a8;
+    --gh-level-2: #40c463;
+    --gh-level-3: #30a14e;
+    --gh-level-4: #216e39;
+    --gh-cell-border: rgba(27, 31, 35, 0.06);
+  }
+
+  :global(.dark) github-calendar {
+    --gh-level-0: #161b22;
+    --gh-level-1: #0e4429;
+    --gh-level-2: #006d32;
+    --gh-level-3: #26a641;
+    --gh-level-4: #39d353;
+    --gh-cell-border: rgba(255, 255, 255, 0.05);
+  }
+
+  github-calendar :global(.gh-cal-label) {
+    fill: hsl(var(--muted-foreground) / 0.85);
+    font-size: 10px;
+  }
+
+  github-calendar :global(.gh-cal-cell) {
+    stroke: var(--gh-cell-border);
+    stroke-width: 1px;
+    transition: opacity 0.15s ease;
+  }
+
+  github-calendar :global(.gh-cal-cell:hover) {
+    opacity: 0.8;
+  }
+
+  github-calendar :global(.gh-cal-cell[data-level='0']) {
+    fill: var(--gh-level-0);
+  }
+  github-calendar :global(.gh-cal-cell[data-level='1']) {
+    fill: var(--gh-level-1);
+  }
+  github-calendar :global(.gh-cal-cell[data-level='2']) {
+    fill: var(--gh-level-2);
+  }
+  github-calendar :global(.gh-cal-cell[data-level='3']) {
+    fill: var(--gh-level-3);
+  }
+  github-calendar :global(.gh-cal-cell[data-level='4']) {
+    fill: var(--gh-level-4);
+  }
+
+  .gh-legend-cell {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid var(--gh-cell-border);
+  }
+
+  .gh-legend-cell[data-level='0'] {
+    background-color: var(--gh-level-0);
+  }
+  .gh-legend-cell[data-level='1'] {
+    background-color: var(--gh-level-1);
+  }
+  .gh-legend-cell[data-level='2'] {
+    background-color: var(--gh-level-2);
+  }
+  .gh-legend-cell[data-level='3'] {
+    background-color: var(--gh-level-3);
+  }
+  .gh-legend-cell[data-level='4'] {
+    background-color: var(--gh-level-4);
+  }
+</style>

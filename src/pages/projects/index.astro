@@ -1,7 +1,6 @@
 ---
-import { Image } from 'astro:assets'
-
 import PageLayout from '@/layouts/CommonPage.astro'
+import GithubCalendar from '@/components/projects/GithubCalendar.astro'
 import ProjectSection from '@/components/projects/ProjectSection.astro'
 
 const headings = [{ depth: 2, slug: 'programs', text: '开源项目' }]
@@ -25,16 +24,7 @@ const projects: {
 ---
 
 <PageLayout title='项目' {headings}>
-  <p>GitHub 动态：</p>
-  <p>
-    <Image
-      src='https://ghchart.rshah.org/659eb9/Cn-Asukai'
-      format='svg'
-      alt='GitHub 贡献图'
-      inferSize
-      loading='lazy'
-    />
-  </p>
+  <GithubCalendar username='Cn-Asukai' class='my-4' />
 
   <h2 id='programs'>开源项目</h2>
   {projects.length > 0 ? <ProjectSection {projects} /> : <p>暂无项目。</p>}
