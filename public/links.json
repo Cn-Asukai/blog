@@ -3,7 +3,20 @@
     {
       "id_name": "cf-links",
       "desc": "Common links included in circle friends",
-      "link_list": []
+      "link_list": [
+        {
+          "name": "YukiBloom",
+          "intro": "大三/前端开发/百合汉化组成员/百合/日语/偶尔做动态壁纸",
+          "link": "https://www.yukibloom.app/",
+          "avatar": "https://www.yukibloom.app/img/avatar.webp"
+        },
+        {
+          "name": "GreyFlowers",
+          "intro": "Even in a grey world, flowers bloom as ever.",
+          "link": "https://caelum.moe/",
+          "avatar": "https://avatars.githubusercontent.com/u/105428118?v=4"
+        }
+      ]
     },
     {
       "id_name": "inactive-links",
