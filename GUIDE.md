@@ -16,7 +16,7 @@ bun preview    # 本地预览构建产物
 > **提示**：如果你删除了大量文章或文档后遇到旧图片/旧集合报错，清理缓存目录后重新运行即可：
 >
 > ```powershell
-> Remove-Item -Path .astro,.vercel,dist,node_modules\.astro,node_modules\.vite -Recurse -Force -ErrorAction SilentlyContinue
+> Remove-Item -Path .astro,dist,node_modules\.astro,node_modules\.vite -Recurse -Force -ErrorAction SilentlyContinue
 > bun run build
 > ```
 
@@ -126,7 +126,7 @@ const projects = [
 | 配置项 | 文件路径 |
 | :--- | :--- |
 | 站名、作者、导航菜单、页脚、随机一言 | `src/site.config.ts` |
-| 站点域名（`site`）与部署适配器（Vercel / 静态） | `astro.config.ts` |
+| 站点域名（`site`）与构建输出（纯静态 / EdgeOne Maker） | `astro.config.ts` |
 | 首页个人简介、技能标签 | `src/pages/index.astro` |
 | 关于页内容与建站时间线 | `src/pages/about/index.astro` |
 | 站点声明正文（隐私政策/版权/免责） | `src/pages/terms/*.md` |
